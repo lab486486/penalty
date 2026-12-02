@@ -424,6 +424,12 @@ img {
 
 /* ---------- Selected Category Detail Panel ---------- */
 
+.cat-panels {
+  display: grid;
+  gap: 12px;
+  scroll-margin-top: 72px;
+}
+
 .cat-panel {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -432,19 +438,51 @@ img {
   overflow: hidden;
 }
 
+.cat-panel.is-flash {
+  animation: panel-reveal 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes panel-reveal {
+  0% {
+    opacity: 0.55;
+    transform: translateY(8px);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-line), 0 8px 20px rgba(217, 45, 32, 0.14);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    border-color: var(--line);
+    box-shadow: var(--shadow);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-panel.is-flash {
+    animation: none;
+  }
+}
+
 .cat-panel-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px 16px 12px;
+  gap: 10px;
+  padding: 15px 16px 12px;
   border-bottom: 1px solid var(--line);
   background: var(--surface-2);
 }
 
+.cat-panel-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
 .cat-panel-head h2 {
-  margin: 0 0 2px;
-  font-size: 1.1rem;
+  margin: 0;
+  font-size: 1.08rem;
   font-weight: 800;
   line-height: 1.3;
   letter-spacing: -0.02em;
@@ -460,13 +498,32 @@ img {
 
 .cat-count {
   flex-shrink: 0;
-  padding: 3px 9px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: var(--ink);
   color: #ffffff;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
+}
+
+.show-all-btn {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.show-all-btn:hover {
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .topic-list {
@@ -1169,21 +1226,22 @@ img {
   }
 
   .cat-grid {
-    gap: 14px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
     margin-bottom: 18px;
   }
 
   .cat-tile {
-    min-height: 168px;
-    padding: 16px;
+    min-height: 156px;
+    padding: 14px;
   }
 
   .cat-title {
-    font-size: 1.25rem;
+    font-size: 1.15rem;
   }
 
   .cat-sub {
-    font-size: 0.84rem;
+    font-size: 0.8rem;
   }
 
   .app-banner {

@@ -3,10 +3,6 @@ import Layout from "../layouts/Layout.astro";
 import FineMarks from "../components/FineMarks.astro";
 import { maxFineLabel, topics } from "../data/topics";
 
-const extraSlugs: Record<string, string[]> = {
-  living: ["illegal-lodging", "pothole"],
-};
-
 const groups = [
   {
     id: "parking",
@@ -30,11 +26,11 @@ const groups = [
   },
   {
     id: "living",
-    title: "무단투기·생활",
+    title: "무단투기·흡연",
     category: "living",
-    maxFine: "최대 10만 원+",
-    summary: "쓰레기 · 담배꽁초 · 불법숙박 · 도로 파손",
-    rule: "행위자 또는 위반 장소·증거가 명확해야 처분",
+    maxFine: "최대 10만 원",
+    summary: "쓰레기 무단투기 · 담배꽁초 · 금연구역",
+    rule: "버리거나 피우는 사람이 함께 확인돼야 처분",
     cover: "/cards/living.jpg",
     pos: "center 50%",
   },
@@ -48,22 +44,39 @@ const groups = [
     cover: "/cards/pets.jpg",
     pos: "center 45%",
   },
+  {
+    id: "lodging",
+    title: "불법숙박",
+    category: "lodging",
+    maxFine: "과태료·영업 조치",
+    summary: "무허가 게스트하우스 · 주택 불법 영업",
+    rule: "주소와 숙박 광고 화면 등 장소 특정 자료 필요",
+    cover: "/cards/lodging.jpg",
+    pos: "center 35%",
+  },
+  {
+    id: "safety",
+    title: "도로 파손",
+    category: "safety",
+    maxFine: "보수 요청",
+    summary: "포트홀 · 가로등 · 파손 시설물",
+    rule: "과태료는 없고 위치·사진 접수 시 보수 배정",
+    cover: "/cards/safety.jpg",
+    pos: "center 60%",
+  },
 ].map((group) => ({
   ...group,
-  topics: [
-    ...topics.filter((topic) => topic.category === group.category),
-    ...(extraSlugs[group.id] ?? [])
-      .map((slug) => topics.find((topic) => topic.slug === slug))
-      .filter((topic) => topic !== undefined),
-  ],
+  topics: topics.filter((topic) => topic.category === group.category),
 }));
+
+const totalCount = groups.reduce((sum, g) => sum + g.topics.length, 0);
 ---
 
 <Layout>
   <header class="home-hero">
     <h1>신고 조건과 접수 창구</h1>
     <p class="lede">
-      위반 유형을 고르면 과태료 기준, 촬영 조건, 공식 신고 창구를 바로 안내합니다.
+      위반 유형을 누르면 아래에 세부 항목과 과태료, 공식 신고 창구가 바로 열립니다.
     </p>
   </header>
 
@@ -83,7 +96,7 @@ const groups = [
             <img
               src={group.cover}
               alt=""
-              loading={idx < 2 ? "eager" : "lazy"}
+              loading={idx < 4 ? "eager" : "lazy"}
               style={`object-position: ${group.pos}`}
               width="480"
               height="320"
@@ -99,7 +112,7 @@ const groups = [
       }
     </div>
 
-    <div class="cat-panels">
+    <div class="cat-panels" id="cat-detail-anchor" tabindex="-1">
       {
         groups.map((group, idx) => (
           <section
@@ -112,10 +125,15 @@ const groups = [
           >
             <div class="cat-panel-head">
               <div>
-                <h2>{group.title} 세부 항목</h2>
+                <div class="cat-panel-title-row">
+                  <h2>{group.title} 세부 항목</h2>
+                  <span class="cat-count">{group.topics.length}개</span>
+                </div>
                 <p class="cat-rule">{group.rule}</p>
               </div>
-              <span class="cat-count">{group.topics.length}개</span>
+              <button type="button" class="show-all-btn" data-show-all>
+                전체 {totalCount}개 보기
+              </button>
             </div>
 
             <ul class="topic-list">
@@ -173,10 +191,25 @@ const groups = [
 <script>
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-cat-tab]"));
   const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-cat-panel]"));
+  const anchor = document.getElementById("cat-detail-anchor");
+  const showAllBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-show-all]"));
+  let showingAll = false;
 
-  function selectCat(id: string, updateHash = false) {
+  function triggerFlash(el: HTMLElement | null) {
+    if (!el) return;
+    el.classList.remove("is-flash");
+    void el.offsetWidth;
+    el.classList.add("is-flash");
+  }
+
+  function selectCat(id: string, options: { scroll?: boolean; updateHash?: boolean } = {}) {
     const valid = tabs.some((t) => t.dataset.catTab === id);
     if (!valid) return;
+
+    showingAll = false;
+    showAllBtns.forEach((btn) => {
+      btn.textContent = `전체 ${btn.dataset.totalCount ?? "18"}개 보기`;
+    });
 
     tabs.forEach((tab) => {
       const active = tab.dataset.catTab === id;
@@ -184,24 +217,55 @@ const groups = [
       tab.setAttribute("aria-selected", active ? "true" : "false");
     });
 
+    let activePanel: HTMLElement | null = null;
     panels.forEach((panel) => {
       const active = panel.dataset.catPanel === id;
       panel.classList.toggle("is-active", active);
       panel.hidden = !active;
+      if (active) activePanel = panel;
     });
 
-    if (updateHash && history.replaceState) {
+    if (options.updateHash && history.replaceState) {
       history.replaceState(null, "", `#${id}`);
     }
+
+    if (options.scroll && anchor) {
+      anchor.scrollIntoView({ behavior: "smooth", block: "start" });
+      triggerFlash(activePanel);
+    }
   }
+
+  showAllBtns.forEach((btn) => {
+    const match = btn.textContent?.match(/\d+/);
+    if (match) btn.dataset.totalCount = match[0];
+
+    btn.addEventListener("click", () => {
+      showingAll = !showingAll;
+      if (showingAll) {
+        tabs.forEach((tab) => {
+          tab.classList.remove("is-active");
+          tab.setAttribute("aria-selected", "false");
+        });
+        panels.forEach((panel) => {
+          panel.hidden = false;
+          panel.classList.add("is-active");
+        });
+        showAllBtns.forEach((b) => {
+          b.textContent = "선택한 항목만 보기";
+        });
+      } else {
+        selectCat("parking", { scroll: false, updateHash: false });
+      }
+    });
+  });
 
   tabs.forEach((tab) => {
     tab.addEventListener("click", () => {
       const id = tab.dataset.catTab;
-      if (id) selectCat(id, true);
+      if (id) selectCat(id, { scroll: true, updateHash: true });
     });
   });
 
   const initialHash = location.hash.replace(/^#/, "");
-  if (initialHash) selectCat(initialHash, false);
+  if (initialHash) selectCat(initialHash, { scroll: false, updateHash: false });
 </script>
