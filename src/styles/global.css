@@ -38,9 +38,7 @@ body {
   font-size: 16px;
   line-height: 1.55;
   letter-spacing: -0.01em;
-  background:
-    radial-gradient(1200px 400px at 50% -10%, #fff8ea 0%, transparent 60%),
-    var(--bg);
+  background: var(--bg);
 }
 
 a {
@@ -60,8 +58,7 @@ img {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(14px);
+  background: var(--bg);
   border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
 }
 
@@ -464,9 +461,13 @@ img {
 
 .fine-icons {
   display: inline-flex;
-  letter-spacing: -0.14em;
-  font-size: 0.86em;
+  align-items: center;
+  gap: 2px;
   line-height: 1;
+}
+
+.fine-icons svg {
+  display: block;
 }
 
 .sr-only {
@@ -657,8 +658,12 @@ img {
 
 .home-picks h2 {
   margin: 0;
-  font-size: 1.02rem;
+  font-size: 1.25rem;
+  font-weight: 750;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
   color: #325a78;
+  text-wrap: balance;
 }
 
 .page-hero {
@@ -668,12 +673,16 @@ img {
 .page-hero h1 {
   margin: 0.35rem 0 0.45rem;
   font-size: clamp(1.6rem, 6vw, 2.1rem);
+  line-height: 1.25;
   letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .lede {
   margin: 0;
   color: var(--muted);
+  line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .actions {
@@ -813,27 +822,19 @@ img {
 }
 
 .panel h2 {
-  position: relative;
-  margin: 0 0 0.9rem;
-  padding-bottom: 0.58rem;
-  font-size: 1.02rem;
+  margin: 0 0 0.85rem;
+  padding-bottom: 0.6rem;
+  font-size: 1.25rem;
+  font-weight: 750;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
   color: #325a78;
   border-bottom: 1px solid #e6dfd2;
+  text-wrap: balance;
 }
 
 .panel .btn {
   margin-top: 0.85rem;
-}
-
-.panel h2::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 2.6rem;
-  height: 2px;
-  border-radius: 2px;
-  background: #3e6f91;
 }
 
 .list {
@@ -870,6 +871,11 @@ img {
 .ol {
   margin: 0;
   padding-left: 1.15rem;
+  line-height: 1.7;
+}
+
+.ol li {
+  text-wrap: pretty;
 }
 
 .ol li + li {
@@ -970,14 +976,16 @@ img {
   margin: 0 0 0.75rem;
   color: var(--muted);
   font-size: 0.9rem;
-  line-height: 1.55;
+  line-height: 1.7;
   word-break: keep-all;
+  text-wrap: pretty;
 }
 
 .guide-prose p {
   margin: 0 0 0.8rem;
-  line-height: 1.75;
+  line-height: 1.7;
   word-break: keep-all;
+  text-wrap: pretty;
 }
 
 .guide-prose p:last-child {
@@ -1194,8 +1202,7 @@ img {
   gap: 6px;
   margin: 0 -4px 1rem;
   padding: 8px 4px 10px;
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(14px);
+  background: var(--bg);
   border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
 }
 
