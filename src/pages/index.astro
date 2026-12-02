@@ -3,15 +3,51 @@ import Layout from "../layouts/Layout.astro";
 import FineMarks from "../components/FineMarks.astro";
 import { maxFineLabel, topics } from "../data/topics";
 
-const extraSlugs = {
+const extraSlugs: Record<string, string[]> = {
   living: ["illegal-lodging", "pothole"],
 };
 
 const groups = [
-  { id: "parking", title: "주정차", category: "parking" },
-  { id: "traffic", title: "교통", category: "traffic" },
-  { id: "living", title: "생활·시설", category: "living" },
-  { id: "pets", title: "반려", category: "pets" },
+  {
+    id: "parking",
+    title: "불법주정차",
+    category: "parking",
+    maxFine: "최대 200만 원",
+    summary: "소화전 · 횡단보도 · 스쿨존 · 장애인",
+    rule: "안전신문고 앱 카메라로 1분 간격 2장 촬영",
+    cover: "/cards/parking.jpg",
+    pos: "center 65%",
+  },
+  {
+    id: "traffic",
+    title: "교통위반",
+    category: "traffic",
+    maxFine: "최대 13만 원",
+    summary: "신호위반 · 끼어들기 · 버스전용 · 인도 오토바이",
+    rule: "위반일 2일 이내 블랙박스·스마트폰 영상 접수",
+    cover: "/cards/traffic.jpg",
+    pos: "center 35%",
+  },
+  {
+    id: "living",
+    title: "무단투기·생활",
+    category: "living",
+    maxFine: "최대 10만 원+",
+    summary: "쓰레기 · 담배꽁초 · 불법숙박 · 도로 파손",
+    rule: "행위자 또는 위반 장소·증거가 명확해야 처분",
+    cover: "/cards/living.jpg",
+    pos: "center 50%",
+  },
+  {
+    id: "pets",
+    title: "반려견 목줄",
+    category: "pets",
+    maxFine: "최대 50만 원",
+    summary: "목줄 미착용 · 배설물 미처리",
+    rule: "견주와 현장 상황이 함께 확인돼야 과태료 부과",
+    cover: "/cards/pets.jpg",
+    pos: "center 45%",
+  },
 ].map((group) => ({
   ...group,
   topics: [
@@ -24,12 +60,101 @@ const groups = [
 ---
 
 <Layout>
-  <header class="page-hero">
+  <header class="home-hero">
     <h1>신고 조건과 접수 창구</h1>
     <p class="lede">
-      과태료가 붙는 조건, 사진을 어떻게 찍어야 하는지, 어느 창구로 넣는지를 유형별로 적어 두었습니다. 신고 접수와 포상금 지급은 하지 않습니다. 지역 포상과 명절 단속은 그 시청 조례를 확인합니다.
+      위반 유형을 고르면 과태료 기준, 촬영 조건, 공식 신고 창구를 바로 안내합니다.
     </p>
   </header>
+
+  <section class="cat-hub" aria-label="위반 유형 선택">
+    <div class="cat-grid" role="tablist" aria-label="신고 카테고리">
+      {
+        groups.map((group, idx) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${group.id}`}
+            class:list={["cat-tile", { "is-active": idx === 0 }]}
+            data-cat-tab={group.id}
+            aria-selected={idx === 0 ? "true" : "false"}
+            aria-controls={`panel-${group.id}`}
+          >
+            <img
+              src={group.cover}
+              alt=""
+              loading={idx < 2 ? "eager" : "lazy"}
+              style={`object-position: ${group.pos}`}
+              width="480"
+              height="320"
+            />
+            <span class="cat-scrim" aria-hidden="true" />
+            <span class="cat-fine">{group.maxFine}</span>
+            <span class="cat-body">
+              <strong class="cat-title">{group.title}</strong>
+              <span class="cat-sub">{group.summary}</span>
+            </span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="cat-panels">
+      {
+        groups.map((group, idx) => (
+          <section
+            id={`panel-${group.id}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${group.id}`}
+            class:list={["cat-panel", { "is-active": idx === 0 }]}
+            data-cat-panel={group.id}
+            hidden={idx !== 0}
+          >
+            <div class="cat-panel-head">
+              <div>
+                <h2>{group.title} 세부 항목</h2>
+                <p class="cat-rule">{group.rule}</p>
+              </div>
+              <span class="cat-count">{group.topics.length}개</span>
+            </div>
+
+            <ul class="topic-list">
+              {group.topics.map((topic) => (
+                <li>
+                  <a href={`/${topic.slug}/`}>
+                    <span class="topic-main">
+                      <strong>{topic.title}</strong>
+                    </span>
+                    <span class="topic-right">
+                      <FineMarks label={maxFineLabel(topic)} />
+                      <svg class="chev" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                        <path
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M7.5 4.5L13 10l-5.5 5.5"
+                        />
+                      </svg>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="app-banner">
+    <div class="app-banner-copy">
+      <h2>불법주정차는 안전신문고 앱 필수</h2>
+      <p>웹에서는 접수되지 않습니다. 설치 방법, 처리결과 확인, 자주 막히는 질문을 모아 두었습니다.</p>
+    </div>
+    <a class="btn btn-stamp" href="/faq/">안전신문고 안내</a>
+  </section>
 
   <section class="panel guide-prose">
     <h2>글을 나누는 기준</h2>
@@ -39,29 +164,44 @@ const groups = [
     <p>
       신호위반과 끼어들기, 버스전용차로, 인도 위 이륜차는 멈춰 있는 차 사진이 아니라 영상입니다. 안전신문고의 교통위반으로 넣고, 위반일부터 이틀을 넘기면 과태료 대신 경고로 끝날 수 있습니다. 포트홀과 가로등은 과태료가 없는 보수 요청입니다.
     </p>
-  </section>
-
-  {
-    groups.map((group) => (
-      <section class="home-picks" aria-labelledby={`group-${group.id}`}>
-        <h2 id={`group-${group.id}`}>{group.title}</h2>
-        <ul class="topic-list">
-          {group.topics.map((topic) => (
-            <li>
-              <a href={`/${topic.slug}/`}>
-                <strong>{topic.title}</strong>
-                <FineMarks label={maxFineLabel(topic)} />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))
-  }
-
-  <section class="panel">
-    <h2>안전신문고 앱</h2>
-    <p>불법주정차는 안전신문고 앱에서만 접수됩니다. 설치, 처리결과, 로그인은 아래 안내에 모아 두었습니다.</p>
-    <a class="btn btn-ghost" href="/faq/">안전신문고 안내</a>
+    <p class="guide-disclaimer">
+      신고 접수와 포상금 지급은 하지 않습니다. 지역 포상과 명절 단속은 해당 시·군청 조례를 확인합니다.
+    </p>
   </section>
 </Layout>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-cat-tab]"));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-cat-panel]"));
+
+  function selectCat(id: string, updateHash = false) {
+    const valid = tabs.some((t) => t.dataset.catTab === id);
+    if (!valid) return;
+
+    tabs.forEach((tab) => {
+      const active = tab.dataset.catTab === id;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+    });
+
+    panels.forEach((panel) => {
+      const active = panel.dataset.catPanel === id;
+      panel.classList.toggle("is-active", active);
+      panel.hidden = !active;
+    });
+
+    if (updateHash && history.replaceState) {
+      history.replaceState(null, "", `#${id}`);
+    }
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const id = tab.dataset.catTab;
+      if (id) selectCat(id, true);
+    });
+  });
+
+  const initialHash = location.hash.replace(/^#/, "");
+  if (initialHash) selectCat(initialHash, false);
+</script>

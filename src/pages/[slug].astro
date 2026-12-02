@@ -48,16 +48,18 @@ const faqLd = faq.length
     </header>
 
     <section class="penalty" aria-label="과태료">
-      <div class="penalty-head">
-        <p class="penalty-kicker">과태료 범위</p>
-        <ShareButton
-          title={topic.title}
-          text={`과태료 ${topic.penaltyLead}`}
-          url={new URL(`/${topic.slug}/`, site.baseUrl).href}
-        />
+      <div class="penalty-top">
+        <div class="penalty-head">
+          <p class="penalty-kicker">최대 과태료</p>
+          <ShareButton
+            title={topic.title}
+            text={`과태료 ${topic.penaltyLead}`}
+            url={new URL(`/${topic.slug}/`, site.baseUrl).href}
+          />
+        </div>
+        <p class="penalty-lead">{maxFineLabel(topic)}</p>
+        <p class="penalty-note">{topic.penaltyNote}</p>
       </div>
-      <p class="penalty-lead">{maxFineLabel(topic)}</p>
-      <p class="penalty-note">{topic.penaltyNote}</p>
       {topic.amounts.length > 0 && (
         <ul class="amount-list">
           {topic.amounts.map((row) => (
@@ -68,6 +70,11 @@ const faqLd = faq.length
           ))}
         </ul>
       )}
+      <div class="penalty-cta">
+        <a class="btn btn-stamp btn-block" href="#report-cta">
+          신고 방법·공식 창구 바로가기
+        </a>
+      </div>
     </section>
 
     {
@@ -107,22 +114,22 @@ const faqLd = faq.length
       </section>
     )}
 
-    <section class="panel">
+    <section class="panel panel-valid">
       <h2>이럴 때 신고가 됩니다</h2>
-      <ol class="ol">
+      <ul class="check-list is-valid">
         {topic.valid.map((item) => (
           <li>{item}</li>
         ))}
-      </ol>
+      </ul>
     </section>
 
-    <section class="panel">
+    <section class="panel panel-invalid">
       <h2>이러면 접수되지 않습니다</h2>
-      <ol class="ol">
+      <ul class="check-list is-invalid">
         {topic.invalid.map((item) => (
           <li>{item}</li>
         ))}
-      </ol>
+      </ul>
     </section>
 
     {topic.officeCheck && (
@@ -146,6 +153,8 @@ const faqLd = faq.length
       </section>
     )}
 
-    <ReportCta topic={topic} hint />
+    <div id="report-cta">
+      <ReportCta topic={topic} hint />
+    </div>
   </article>
 </Layout>
